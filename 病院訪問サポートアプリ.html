@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedVisit Pro｜病院訪問サポート</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --blue: #1A4D8F;
+    --sky: #3B82C4;
+    --ice: #E8F4FD;
+    --mint: #00C9A7;
+    --gold: #F5A623;
+    --warm: #FFF8F0;
+    --white: #FFFFFF;
+    --gray: #6B7A8D;
+    --light: #F0F5FA;
+    --border: #D1E3F5;
+    --shadow: 0 4px 24px rgba(11,31,58,0.10);
+    --shadow-lg: 0 12px 48px rgba(11,31,58,0.16);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--light);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--mint);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .logo-sub {
+    color: rgba(255,255,255,0.6);
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .header-date {
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+    text-align: right;
+  }
+
+  /* ===== NAV TABS ===== */
+  .nav {
+    display: flex;
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px 10px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-tab.active {
+    color: var(--blue);
+    border-bottom-color: var(--blue);
+    font-weight: 700;
+  }
+  .nav-tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 16px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title::before {
+    content: '';
+    width: 4px; height: 16px;
+    background: var(--mint);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* ===== FORM ELEMENTS ===== */
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: var(--ice);
+    margin-bottom: 14px;
+    transition: border 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(59,130,196,0.12);
+    background: white;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: white;
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    box-shadow: 0 4px 16px rgba(26,77,143,0.3);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-mint {
+    background: linear-gradient(135deg, var(--mint), #00A88E);
+    color: white;
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    box-shadow: 0 4px 16px rgba(0,201,167,0.3);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #E8941A);
+    color: white;
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    box-shadow: 0 4px 16px rgba(245,166,35,0.3);
+  }
+  .btn-outline {
+    background: white;
+    color: var(--blue);
+    border: 1.5px solid var(--blue);
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+
+  /* ===== CHECKLIST ===== */
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-box {
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+  .check-box.checked {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: white;
+  }
+  .check-label { font-size: 14px; flex: 1; }
+  .check-label.checked { text-decoration: line-through; color: var(--gray); }
+
+  /* ===== TAGS ===== */
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tag {
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--gray);
+    transition: all 0.2s;
+  }
+  .tag.selected {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+
+  /* ===== HOSPITAL LIST ===== */
+  .hospital-item {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border-left: 4px solid var(--sky);
+  }
+  .hospital-item:active { transform: scale(0.98); }
+  .hospital-avatar {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .hospital-name { font-size: 15px; font-weight: 700; }
+  .hospital-meta { font-size: 11px; color: var(--gray); margin-top: 3px; }
+  .hospital-badge {
+    margin-left: auto;
+    background: var(--ice);
+    color: var(--blue);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ===== AI OUTPUT ===== */
+  .ai-box {
+    background: linear-gradient(135deg, #EBF4FF 0%, #F0FFF9 100%);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--navy);
+    white-space: pre-wrap;
+    margin-bottom: 14px;
+    min-height: 80px;
+  }
+  .ai-loading {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--sky); font-size: 13px; font-weight: 500;
+  }
+  .dot-anim { display:flex; gap: 4px; }
+  .dot-anim span {
+    width:7px;height:7px;border-radius:50%;background:var(--sky);
+    animation: dot 1.2s ease-in-out infinite;
+  }
+  .dot-anim span:nth-child(2){animation-delay:.2s}
+  .dot-anim span:nth-child(3){animation-delay:.4s}
+  @keyframes dot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  /* ===== REPORT ===== */
+  .report-box {
+    background: var(--warm);
+    border: 1.5px solid #FFD9A0;
+    border-radius: 14px;
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    margin-bottom: 14px;
+  }
+
+  /* ===== SCORE ===== */
+  .score-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .score-label { font-size: 12px; width: 90px; flex-shrink: 0; color: var(--gray); font-weight: 600; }
+  .score-bar-wrap { flex: 1; background: var(--ice); border-radius: 10px; height: 10px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--mint), var(--sky)); transition: width 1s ease; }
+  .score-num { font-size: 12px; font-weight: 700; color: var(--blue); width: 32px; text-align: right; }
+
+  /* ===== SECTION DIVIDER ===== */
+  .section-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--gray);
+    text-transform: uppercase;
+    margin: 18px 0 8px;
+  }
+
+  .highlight-box {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: white;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .highlight-box .title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .highlight-box .sub { font-size: 12px; opacity: 0.75; }
+
+  .tip-card {
+    background: white;
+    border-left: 4px solid var(--gold);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    box-shadow: var(--shadow);
+  }
+  .tip-icon { font-size: 16px; margin-right: 6px; }
+
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--mint), #00A88E);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 6px 20px rgba(0,201,167,0.4);
+    cursor: pointer;
+    z-index: 50;
+    transition: transform 0.2s;
+  }
+  .fab:active { transform: scale(0.92); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🏥</div>
+    <div>
+      <div class="logo-text">MedVisit Pro</div>
+      <div class="logo-sub">病院訪問サポート</div>
+    </div>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="showPage('home')">
+    <span class="nav-tab-icon">🏠</span>ホーム
+  </div>
+  <div class="nav-tab" onclick="showPage('visit')">
+    <span class="nav-tab-icon">📋</span>訪問記録
+  </div>
+  <div class="nav-tab" onclick="showPage('propose')">
+    <span class="nav-tab-icon">💡</span>AI提案
+  </div>
+  <div class="nav-tab" onclick="showPage('report')">
+    <span class="nav-tab-icon">📄</span>報告書
+  </div>
+  <div class="nav-tab" onclick="showPage('hospitals')">
+    <span class="nav-tab-icon">🏨</span>顧客管理
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="highlight-box">
+    <div class="title">今日の訪問</div>
+    <div class="sub" id="todayHospital">病院を選択してください</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">訪問前チェックリスト</div>
+    <div id="checklist"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">関係スコア（前回訪問）</div>
+    <div class="score-row">
+      <div class="score-label">信頼度</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:72%"></div></div>
+      <div class="score-num">72%</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">ニーズ把握</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:58%"></div></div>
+      <div class="score-num">58%</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">提案採用率</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:40%"></div></div>
+      <div class="score-num">40%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 今日のヒント</div>
+    <div class="tip-card"><span class="tip-icon">🤝</span>前回の担当者の名前を呼ぶだけで信頼感が大きく変わります。訪問前に確認を！</div>
+    <div class="tip-card"><span class="tip-icon">👂</span>「最近、困っていることはありますか？」の一言でニーズを引き出せます。</div>
+  </div>
+</div>
+
+<!-- ===== VISIT ===== -->
+<div class="page" id="page-visit">
+  <div class="card">
+    <div class="card-title">訪問情報</div>
+    <label>病院名</label>
+    <select id="visitHospital">
+      <option>〇〇総合病院</option>
+      <option>△△クリニック</option>
+      <option>□□医療センター</option>
+      <option>＊＊大学病院</option>
+    </select>
+    <label>担当者名</label>
+    <input type="text" id="tantousha" placeholder="例：田中 看護師長">
+    <label>訪問目的</label>
+    <div class="tag-group" id="purposeTags">
+      <div class="tag selected" onclick="toggleTag(this)">定期点検</div>
+      <div class="tag" onclick="toggleTag(this)">修理対応</div>
+      <div class="tag" onclick="toggleTag(this)">提案説明</div>
+      <div class="tag" onclick="toggleTag(this)">クレーム対応</div>
+      <div class="tag" onclick="toggleTag(this)">見積提出</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ヒアリングメモ</div>
+    <label>お客様の声・ニーズ</label>
+    <textarea id="needsMemo" placeholder="例：最近ベッドの高さ調整が重くなってきた。夜勤の看護師が使いにくいと言っている。"></textarea>
+    <label>現場で気づいたこと</label>
+    <textarea id="fieldMemo" placeholder="例：3病棟の古いベッドが5台、部品交換が近そう。"></textarea>
+    <label>次回につながるヒント</label>
+    <textarea id="nextHint" placeholder="例：来月新しい病棟が増設予定。ベッド追加の可能性あり。"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">雰囲気・反応</div>
+    <label>今日の関係温度</label>
+    <div class="tag-group" id="tempTags">
+      <div class="tag selected" onclick="toggleTagGroup('tempTags',this)">😊 良好</div>
+      <div class="tag" onclick="toggleTagGroup('tempTags',this)">😐 普通</div>
+      <div class="tag" onclick="toggleTagGroup('tempTags',this)">😟 やや冷たい</div>
+      <div class="tag" onclick="toggleTagGroup('tempTags',this)">🤝 絶好調</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveVisit()">💾 訪問記録を保存</button>
+</div>
+
+<!-- ===== PROPOSE ===== -->
+<div class="page" id="page-propose">
+  <div class="card">
+    <div class="card-title">AI提案書ジェネレーター</div>
+    <label>病院名</label>
+    <select id="proposeHospital">
+      <option>〇〇総合病院</option>
+      <option>△△クリニック</option>
+      <option>□□医療センター</option>
+      <option>＊＊大学病院</option>
+    </select>
+    <label>ベッド台数・状況</label>
+    <input type="text" id="bedInfo" placeholder="例：100台、うち30台が10年以上使用">
+    <label>お客様のニーズ・課題</label>
+    <textarea id="proposeNeeds" placeholder="例：夜勤スタッフの負担軽減、ベッドの操作性改善を希望している"></textarea>
+    <label>提案したい内容</label>
+    <div class="tag-group" id="proposeTags">
+      <div class="tag selected" onclick="toggleTag(this)">定期メンテナンス契約</div>
+      <div class="tag" onclick="toggleTag(this)">部品交換</div>
+      <div class="tag" onclick="toggleTag(this)">新型ベッド導入</div>
+      <div class="tag" onclick="toggleTag(this)">点検パッケージ</div>
+      <div class="tag" onclick="toggleTag(this)">スタッフ研修</div>
+    </div>
+  </div>
+
+  <button class="btn btn-mint" onclick="generateProposal()">✨ AI提案文を生成する</button>
+
+  <div style="margin-top:16px">
+    <div class="card-title" style="margin-bottom:10px">📝 生成された提案文</div>
+    <div class="ai-box" id="proposalOutput">
+      ボタンを押すと、AIが提案文を自動生成します。<br>お客様の前で一緒に確認しながら使えます。
+    </div>
+    <button class="btn btn-outline" onclick="copyText('proposalOutput')" style="width:100%;margin-bottom:8px">📋 コピーする</button>
+  </div>
+</div>
+
+<!-- ===== REPORT ===== -->
+<div class="page" id="page-report">
+  <div class="card">
+    <div class="card-title">作業報告書 自動生成</div>
+    <label>病院名</label>
+    <select id="reportHospital">
+      <option>〇〇総合病院</option>
+      <option>△△クリニック</option>
+      <option>□□医療センター</option>
+      <option>＊＊大学病院</option>
+    </select>
+    <label>作業内容</label>
+    <div class="tag-group" id="workTags">
+      <div class="tag selected" onclick="toggleTag(this)">定期点検</div>
+      <div class="tag" onclick="toggleTag(this)">部品交換</div>
+      <div class="tag" onclick="toggleTag(this)">調整・修理</div>
+      <div class="tag" onclick="toggleTag(this)">清掃</div>
+    </div>
+    <label>点検台数</label>
+    <input type="number" id="bedCount" placeholder="例：20">
+    <label>作業詳細・気づき</label>
+    <textarea id="workDetail" placeholder="例：2病棟の高さ調整機能を点検。3台で油圧の動きが遅く、次回交換を推奨。"></textarea>
+    <label>次回推奨対応</label>
+    <textarea id="nextAction" placeholder="例：3ヶ月以内に油圧パーツ交換を推奨。見積提出済み。"></textarea>
+  </div>
+
+  <button class="btn btn-gold" onclick="generateReport()">📄 報告書を自動生成</button>
+
+  <div style="margin-top:16px">
+    <div class="card-title" style="margin-bottom:10px">📋 生成された報告書</div>
+    <div class="report-box" id="reportOutput">
+      ボタンを押すと、訪問内容をもとに報告書の文章を自動生成します。
+    </div>
+    <button class="btn btn-outline" onclick="copyText('reportOutput')" style="width:100%;margin-bottom:8px">📋 コピーする</button>
+  </div>
+</div>
+
+<!-- ===== HOSPITALS ===== -->
+<div class="page" id="page-hospitals">
+  <div class="section-label">登録済み顧客</div>
+  <div id="hospitalList"></div>
+
+  <div class="card" style="margin-top:8px">
+    <div class="card-title">新規病院を追加</div>
+    <label>病院名</label>
+    <input type="text" id="newHospitalName" placeholder="例：〇〇総合病院">
+    <label>担当部署・担当者</label>
+    <input type="text" id="newHospitalContact" placeholder="例：看護部　田中部長">
+    <label>ベッド台数</label>
+    <input type="number" id="newHospitalBeds" placeholder="例：80">
+    <label>メモ</label>
+    <textarea id="newHospitalMemo" placeholder="例：毎月第2火曜に訪問。来年リニューアル予定。" style="min-height:60px"></textarea>
+    <button class="btn btn-primary" onclick="addHospital()">＋ 病院を登録</button>
+  </div>
+</div>
+
+<script>
+// ===== DATE =====
+const now = new Date();
+document.getElementById('headerDate').innerHTML =
+  `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日<br>${['日','月','火','水','木','金','土'][now.getDay()]}曜日`;
+
+// ===== NAV =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ===== CHECKLIST =====
+const checks = [
+  '前回の訪問メモを確認した',
+  '担当者の名前を確認した',
+  '必要な工具・部品を準備した',
+  'お客様のニーズを思い出した',
+  '提案内容を準備した',
+  '名刺・資料を持った',
+];
+const checkStates = checks.map(() => false);
+function renderChecklist() {
+  document.getElementById('checklist').innerHTML = checks.map((c,i) => `
+    <div class="check-item" onclick="toggleCheck(${i})">
+      <div class="check-box ${checkStates[i]?'checked':''}">
+        ${checkStates[i]?'✓':''}
+      </div>
+      <div class="check-label ${checkStates[i]?'checked':''}">${c}</div>
+    </div>
+  `).join('');
+}
+function toggleCheck(i) {
+  checkStates[i] = !checkStates[i];
+  renderChecklist();
+}
+renderChecklist();
+
+// ===== TAGS =====
+function toggleTag(el) {
+  el.classList.toggle('selected');
+}
+function toggleTagGroup(groupId, el) {
+  document.querySelectorAll(`#${groupId} .tag`).forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ===== SAVE VISIT =====
+function saveVisit() {
+  const h = document.getElementById('visitHospital').value;
+  document.getElementById('todayHospital').textContent = h + ' ｜ 訪問記録保存済み ✓';
+  alert('✅ 訪問記録を保存しました！\n\n報告書タブで自動作成もできます。');
+}
+
+// ===== AI PROPOSAL =====
+async function generateProposal() {
+  const hospital = document.getElementById('proposeHospital').value;
+  const bedInfo = document.getElementById('bedInfo').value || '多数';
+  const needs = document.getElementById('proposeNeeds').value || '未記入';
+  const tags = [...document.querySelectorAll('#proposeTags .tag.selected')].map(t=>t.textContent).join('、');
+  const output = document.getElementById('proposalOutput');
+
+  output.innerHTML = `<div class="ai-loading">✨ AI生成中... <div class="dot-anim"><span></span><span></span><span></span></div></div>`;
+
+  const prompt = `あなたは医療用ベッドのメンテナンス会社の優秀な営業担当者です。
+以下の情報をもとに、病院の担当者に見せる提案文を日本語で作成してください。
+提案文は丁寧で信頼感があり、お客様のニーズに寄り添った内容にしてください。
+文章は300〜400文字程度で、箇条書きは使わず、自然な文章で書いてください。
+
+【病院名】${hospital}
+【ベッド状況】${bedInfo}
+【お客様のニーズ・課題】${needs}
+【提案内容】${tags || '定期メンテナンス契約'}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('') || '生成に失敗しました。';
+    output.textContent = text;
+  } catch(e) {
+    output.textContent = '通信エラーが発生しました。もう一度お試しください。';
+  }
+}
+
+// ===== REPORT GENERATION =====
+async function generateReport() {
+  const hospital = document.getElementById('reportHospital').value;
+  const beds = document.getElementById('bedCount').value || '不明';
+  const detail = document.getElementById('workDetail').value || '未記入';
+  const next = document.getElementById('nextAction').value || '特になし';
+  const tags = [...document.querySelectorAll('#workTags .tag.selected')].map(t=>t.textContent).join('、');
+  const output = document.getElementById('reportOutput');
+  const dateStr = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+
+  output.innerHTML = `<div class="ai-loading">📄 生成中... <div class="dot-anim"><span></span><span></span><span></span></div></div>`;
+
+  const prompt = `あなたは医療用ベッドのメンテナンス担当者です。
+以下の情報をもとに、作業報告書の本文（150〜250文字）を作成してください。
+です・ます調で、簡潔かつ丁寧に書いてください。箇条書きは使わないでください。
+
+【日付】${dateStr}
+【病院名】${hospital}
+【作業内容】${tags}
+【点検台数】${beds}台
+【作業詳細】${detail}
+【次回推奨】${next}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('') || '生成に失敗しました。';
+    const header = `作 業 報 告 書\n\n日付：${dateStr}\n施設名：${hospital}\n作業内容：${tags}\n点検台数：${beds}台\n担当者：\n\n【報告内容】\n`;
+    output.textContent = header + text;
+  } catch(e) {
+    output.textContent = '通信エラーが発生しました。';
+  }
+}
+
+// ===== HOSPITALS =====
+let hospitals = [
+  { name: '〇〇総合病院', contact: '看護部　田中部長', beds: 120, memo: '毎月第2火曜訪問。来年リニューアル予定。', color: '#1A4D8F' },
+  { name: '△△クリニック', contact: '院長　佐藤先生', beds: 30, memo: '小規模だが提案に積極的。', color: '#00C9A7' },
+  { name: '□□医療センター', contact: '施設管理部　山田様', beds: 80, memo: '古いベッドが多く交換提案のチャンス。', color: '#F5A623' },
+];
+
+function renderHospitals() {
+  document.getElementById('hospitalList').innerHTML = hospitals.map((h,i) => `
+    <div class="hospital-item" onclick="viewHospital(${i})">
+      <div class="hospital-avatar" style="background:linear-gradient(135deg,${h.color},${h.color}99)">🏥</div>
+      <div>
+        <div class="hospital-name">${h.name}</div>
+        <div class="hospital-meta">${h.contact}</div>
+        <div class="hospital-meta" style="margin-top:2px;color:#6B7A8D">${h.memo}</div>
+      </div>
+      <div class="hospital-badge">${h.beds}台</div>
+    </div>
+  `).join('');
+}
+
+function addHospital() {
+  const name = document.getElementById('newHospitalName').value.trim();
+  if(!name) { alert('病院名を入力してください'); return; }
+  hospitals.push({
+    name,
+    contact: document.getElementById('newHospitalContact').value || '未登録',
+    beds: parseInt(document.getElementById('newHospitalBeds').value) || 0,
+    memo: document.getElementById('newHospitalMemo').value || '',
+    color: '#' + Math.floor(Math.random()*0x888888+0x444444).toString(16)
+  });
+  renderHospitals();
+  document.getElementById('newHospitalName').value = '';
+  document.getElementById('newHospitalContact').value = '';
+  document.getElementById('newHospitalBeds').value = '';
+  document.getElementById('newHospitalMemo').value = '';
+  alert('✅ 病院を登録しました！');
+}
+
+function viewHospital(i) {
+  const h = hospitals[i];
+  alert(`📋 ${h.name}\n\n担当：${h.contact}\nベッド台数：${h.beds}台\nメモ：${h.memo}`);
+}
+
+renderHospitals();
+
+// ===== COPY =====
+function copyText(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => alert('📋 コピーしました！'));
+}
+</script>
+</body>
+</html>
